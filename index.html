@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Invitación Épica Mycrafts!</title>
+    <!-- Tailwind CSS para estructura responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes Pixel Art de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <!-- Tone.js para efectos de sonido retro estilo bloques/experiencia -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- html2canvas para descargar la tarjeta como imagen -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        /* Configuración de fuentes y estilos base pixelados */
+        :root {
+            --grass-top: #5ba838;
+            --grass-dark: #438226;
+            --dirt-main: #866043;
+            --dirt-dark: #5e412c;
+            --stone-main: #7d7d7d;
+            --stone-dark: #595959;
+            --diamond-cyan: #4deeea;
+            --emerald-green: #17dd62;
+            --gold-yellow: #fcee4b;
+            --tnt-red: #db2b2b;
+            --ui-bg: #c6c6c6;
+            --ui-border-light: #ffffff;
+            --ui-border-dark: #555555;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #1a2618;
+            /* Patrón de fondo tipo tierra y piedra sutil */
+            background-image: 
+                radial-gradient(rgba(91, 168, 56, 0.15) 2px, transparent 2px),
+                radial-gradient(rgba(134, 96, 67, 0.2) 2px, #141c13 2px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-pixel-title {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.4;
+        }
+
+        .font-pixel-body {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Sombras de texto estilo Minecraft */
+        .mc-text-shadow {
+            text-shadow: 3px 3px 0px #1e1e1e;
+        }
+        .mc-text-shadow-sm {
+            text-shadow: 2px 2px 0px #222222;
+        }
+
+        /* Marco principal tipo inventario/ventana de Minecraft */
+        .mc-window {
+            background-color: #2b2b2b;
+            border: 4px solid #000000;
+            box-shadow: 
+                inset 4px 4px 0px #555555,
+                inset -4px -4px 0px #181818,
+                0 15px 35px rgba(0, 0, 0, 0.75);
+            position: relative;
+        }
+
+        /* Borde superior estilo Bloque de Césped */
+        .mc-grass-header {
+            background: repeating-linear-gradient(
+                90deg,
+                #5ba838 0px, #5ba838 16px,
+                #4e962e 16px, #4e962e 32px,
+                #65b83f 32px, #65b83f 48px
+            );
+            border-bottom: 8px solid #438226;
+            position: relative;
+        }
+
+        .mc-grass-header::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: repeating-linear-gradient(
+                90deg,
+                #438226 0px, #438226 16px,
+                transparent 16px, transparent 32px,
+                #438226 32px, #438226 48px,
+                transparent 48px, transparent 64px
+            );
+            pointer-events: none;
+        }
+
+        /* Botones 3D auténticos estilo menú de Minecraft */
+        .mc-btn {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #7d7d7d;
+            color: #ffffff;
+            border: 3px solid #000000;
+            box-shadow: 
+                inset 3px 3px 0px #b3b3b3,
+                inset -3px -3px 0px #4a4a4a;
+            text-shadow: 2px 2px 0px #383838;
+            transition: transform 0.08s ease, background-color 0.15s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .mc-btn:hover {
+            background-color: #6b88ff;
+            box-shadow: 
+                inset 3px 3px 0px #a3b5ff,
+                inset -3px -3px 0px #3b52b5;
+            text-shadow: 2px 2px 0px #212e6b;
+        }
+
+        .mc-btn:active {
+            transform: translateY(3px);
+            box-shadow: 
+                inset 2px 2px 0px #3b52b5,
+                inset -2px -2px 0px #a3b5ff;
+        }
+
+        .mc-btn-green {
+            background-color: #3c8527;
+            box-shadow: 
+                inset 3px 3px 0px #6cc349,
+                inset -3px -3px 0px #245217;
+            text-shadow: 2px 2px 0px #19380f;
+        }
+
+        .mc-btn-green:hover {
+            background-color: #49a130;
+            box-shadow: 
+                inset 3px 3px 0px #84e05f,
+                inset -3px -3px 0px #2b631b;
+        }
+
+        .mc-btn-diamond {
+            background-color: #29a8a4;
+            box-shadow: 
+                inset 3px 3px 0px #7ef7f3,
+                inset -3px -3px 0px #176663;
+            text-shadow: 2px 2px 0px #0f4543;
+        }
+
+        .mc-btn-diamond:hover {
+            background-color: #32c7c2;
+        }
+
+        /* Slot estilo Inventario para el Contador Regresivo */
+        .mc-slot {
+            background-color: #8b8b8b;
+            border: 3px solid #000000;
+            box-shadow: 
+                inset 3px 3px 0px #373737,
+                inset -3px -3px 0px #ffffff;
+        }
+
+        /* Tarjeta de información estilo cartel de roble */
+        .mc-oak-sign {
+            background-color: #9c7f4e;
+            border: 4px solid #3d2e16;
+            box-shadow: 
+                inset 3px 3px 0px #b89861,
+                inset -3px -3px 0px #735c36;
+            color: #1f1609;
+        }
+
+        /* Animaciones flotantes para ítems pixel art */
+        @keyframes floatPixel {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+
+        .animate-float {
+            animation: floatPixel 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(252, 238, 75, 0.7)); }
+            50% { filter: drop-shadow(0 0 16px rgba(255, 170, 0, 1)); }
+        }
+
+        .torch-glow {
+            animation: pulseGlow 1.5s infinite alternate;
+        }
+
+        /* Canvas de partículas de experiencia en el fondo */
+        #xp-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Inputs estilo Minecraft */
+        .mc-input {
+            background-color: #000000;
+            border: 2px solid #a0a0a0;
+            color: #ffffff;
+            font-family: 'VT323', monospace;
+            font-size: 1.35rem;
+            padding: 0.4rem 0.75rem;
+            outline: none;
+        }
+        .mc-input:focus {
+            border-color: #4deeea;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 relative">
+
+    <!-- Canvas de Partículas de Orbes de Experiencia (XP) y Diamantes -->
+    <canvas id="xp-canvas"></canvas>
+
+    <!-- Barra Superior de Controles Rápidos (Audio y Edición) -->
+    <div class="w-full max-w-xl flex flex-wrap justify-between items-center gap-2 mb-4 z-10">
+        <button id="toggle-sound-btn" onclick="toggleSound()" class="mc-btn px-3 py-2 text-xs flex items-center gap-2" title="Activar o silenciar sonidos">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-text">SONIDO: ON</span>
+        </button>
+
+        <button id="edit-mode-btn" onclick="toggleEditModal()" class="mc-btn mc-btn-diamond px-3 py-2 text-xs flex items-center gap-2">
+            <span>⛏️</span>
+            <span>EDITAR DATOS</span>
+        </button>
+    </div>
+
+    <!-- TARJETA PRINCIPAL DE INVITACIÓN (Capturable para descargar) -->
+    <main id="invitation-card" class="w-full max-w-xl mc-window z-10 overflow-hidden">
+        
+        <!-- Encabezado estilo Bloque de Césped -->
+        <header class="mc-grass-header pt-6 pb-7 px-4 text-center">
+            <!-- Badge superior nivel -->
+            <div class="inline-block bg-black/70 border-2 border-[#4deeea] px-3 py-1 mb-3">
+                <span class="font-pixel-title text-[10px] sm:text-xs text-[#4deeea] tracking-wider">
+                    ★ NUEVO LOGRO DESBLOQUEADO ★
+                </span>
+            </div>
+
+            <!-- Título principal con Creeper y Espada SVG -->
+            <div class="flex items-center justify-center gap-3 sm:gap-4 my-2">
+                <!-- SVG Cabeza de Creeper Pixel Art -->
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-float shrink-0 shadow-md" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                    <rect width="8" height="8" fill="#41a832"/>
+                    <rect x="1" y="0" width="2" height="2" fill="#52c441"/>
+                    <rect x="5" y="1" width="2" height="2" fill="#328725"/>
+                    <rect x="0" y="6" width="2" height="2" fill="#328725"/>
+                    <!-- Ojos y boca de Creeper -->
+                    <rect x="1" y="2" width="2" height="2" fill="#000000"/>
+                    <rect x="5" y="2" width="2" height="2" fill="#000000"/>
+                    <rect x="3" y="4" width="2" height="1" fill="#000000"/>
+                    <rect x="2" y="5" width="4" height="2" fill="#000000"/>
+                    <rect x="2" y="7" width="1" height="1" fill="#000000"/>
+                    <rect x="5" y="7" width="1" height="1" fill="#000000"/>
+                </svg>
+
+                <h1 class="font-pixel-title text-lg sm:text-2xl text-white mc-text-shadow">
+                    ¡AVENTURA DE CUMPLEAÑOS!
+                </h1>
+
+                <!-- SVG Diamante Pixel Art -->
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 animate-float shrink-0" style="animation-delay: 0.8s;" viewBox="0 0 10 10" shape-rendering="crispEdges">
+                    <rect x="3" y="1" width="4" height="1" fill="#1b7a78"/>
+                    <rect x="2" y="2" width="1" height="1" fill="#1b7a78"/>
+                    <rect x="7" y="2" width="1" height="1" fill="#1b7a78"/>
+                    <rect x="1" y="3" width="1" height="4" fill="#1b7a78"/>
+                    <rect x="8" y="3" width="1" height="4" fill="#1b7a78"/>
+                    <rect x="2" y="7" width="1" height="1" fill="#1b7a78"/>
+                    <rect x="7" y="7" width="1" height="1" fill="#1b7a78"/>
+                    <rect x="3" y="8" width="4" height="1" fill="#1b7a78"/>
+                    <!-- Interior Diamante -->
+                    <rect x="3" y="2" width="4" height="6" fill="#4deeea"/>
+                    <rect x="2" y="3" width="6" height="4" fill="#4deeea"/>
+                    <!-- Brillo blanco -->
+                    <rect x="3" y="3" width="2" height="2" fill="#ffffff"/>
+                    <rect x="3" y="5" width="1" height="1" fill="#b5ffff"/>
+                </svg>
+            </div>
+
+            <p class="font-pixel-body text-xl sm:text-2xl text-[#fcee4b] mc-text-shadow-sm mt-1">
+                ¡Estás invitado a mi servidor privado!
+            </p>
+        </header>
+
+        <!-- Cuerpo de la Invitación -->
+        <div class="p-5 sm:p-7 space-y-6 bg-gradient-to-b from-[#33271e] via-[#262626] to-[#1f1f1f]">
+            
+            <!-- Bloque del Cumpleañero y Nivel -->
+            <div class="text-center bg-black/40 border-2 border-[#555555] p-4 relative">
+                <!-- Antorchas decorativas en las esquinas -->
+                <svg class="w-6 h-10 absolute -top-4 left-3 torch-glow" viewBox="0 0 4 8" shape-rendering="crispEdges">
+                    <rect x="1" y="0" width="2" height="2" fill="#ff9900"/>
+                    <rect x="1" y="1" width="2" height="1" fill="#fcee4b"/>
+                    <rect x="1" y="2" width="2" height="6" fill="#785226"/>
+                </svg>
+                <svg class="w-6 h-10 absolute -top-4 right-3 torch-glow" viewBox="0 0 4 8" shape-rendering="crispEdges">
+                    <rect x="1" y="0" width="2" height="2" fill="#ff9900"/>
+                    <rect x="1" y="1" width="2" height="1" fill="#fcee4b"/>
+                    <rect x="1" y="2" width="2" height="6" fill="#785226"/>
+                </svg>
+
+                <p class="text-[#a8a8a8] text-lg sm:text-xl uppercase tracking-widest">En honor al jugador</p>
+                <h2 id="display-name" class="font-pixel-title text-2xl sm:text-3xl text-[#17dd62] mc-text-shadow my-2 break-words">
+                    LIAM
+                </h2>
+                <div class="inline-flex items-center gap-2 bg-[#1a1a1a] border border-[#17dd62] px-4 py-1.5 mt-1">
+                    <span class="text-[#17dd62] font-pixel-title text-xs sm:text-sm">SUBE A NIVEL</span>
+                    <span id="display-age" class="font-pixel-title text-lg sm:text-xl text-[#fcee4b]">8</span>
+                </div>
+            </div>
+
+            <!-- Barra de Experiencia (XP Bar) decorativa -->
+            <div class="w-full">
+                <div class="flex justify-between text-xs font-pixel-title text-[#80ff20] mb-1 px-1">
+                    <span>XP: 99%</span>
+                    <span>¡CASI LISTO PARA LA FIESTA!</span>
+                </div>
+                <div class="w-full h-4 bg-[#181818] border-2 border-black p-0.5">
+                    <div class="h-full bg-gradient-to-r from-[#45b818] to-[#80ff20] w-[92%]"></div>
+                </div>
+            </div>
+
+            <!-- Cartel de Roble con Fecha, Hora y Lugar -->
+            <div class="mc-oak-sign p-4 sm:p-5 space-y-3 text-center">
+                <div class="border-b-2 border-[#735c36] pb-2">
+                    <span class="font-pixel-title text-xs text-[#3d2e16] block mb-1">📅 FECHA DE LA MISIÓN</span>
+                    <p id="display-date-text" class="font-pixel-body text-2xl sm:text-3xl font-bold text-[#140e05]">
+                        Domingo 13 de Diciembre de 2026
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div class="bg-[#8a6f42]/50 p-2 border border-[#735c36]">
+                        <span class="font-pixel-title text-[10px] text-[#3d2e16] block mb-1">⏰ HORA DE INICIO</span>
+                        <p id="display-time" class="font-pixel-body text-2xl font-bold text-[#140e05]">
+                            1:00 PM
+                        </p>
+                    </div>
+                    <div class="bg-[#8a6f42]/50 p-2 border border-[#735c36]">
+                        <span class="font-pixel-title text-[10px] text-[#3d2e16] block mb-1">📍 COORDENADAS</span>
+                        <p id="display-location" class="font-pixel-body text-xl sm:text-2xl font-bold text-[#140e05] leading-tight">
+                            Privada Gibraltad #44
+                        </p>
+                    </div>
+                </div>
+
+                <p id="display-note" class="font-pixel-body text-lg sm:text-xl text-[#2e210e] italic pt-1">
+                    "¡Trae tu mejor armadura y prepárate para minar pastel y dulces!"
+                </p>
+            </div>
+
+            <!-- Contador Regresivo Estilo Inventario -->
+            <div>
+                <h3 class="font-pixel-title text-xs text-center text-[#cccccc] mb-3 mc-text-shadow-sm">
+                    ⏳ TIEMPO PARA SPAWNEAR EN LA FIESTA:
+                </h3>
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+                    <div class="mc-slot p-2 sm:p-3">
+                        <span id="cd-days" class="font-pixel-title text-lg sm:text-2xl text-white mc-text-shadow block">00</span>
+                        <span class="text-sm sm:text-base text-[#e0e0e0] uppercase">Días</span>
+                    </div>
+                    <div class="mc-slot p-2 sm:p-3">
+                        <span id="cd-hours" class="font-pixel-title text-lg sm:text-2xl text-[#4deeea] mc-text-shadow block">00</span>
+                        <span class="text-sm sm:text-base text-[#e0e0e0] uppercase">Horas</span>
+                    </div>
+                    <div class="mc-slot p-2 sm:p-3">
+                        <span id="cd-mins" class="font-pixel-title text-lg sm:text-2xl text-[#17dd62] mc-text-shadow block">00</span>
+                        <span class="text-sm sm:text-base text-[#e0e0e0] uppercase">Min</span>
+                    </div>
+                    <div class="mc-slot p-2 sm:p-3">
+                        <span id="cd-secs" class="font-pixel-title text-lg sm:text-2xl text-[#fcee4b] mc-text-shadow block">00</span>
+                        <span class="text-sm sm:text-base text-[#e0e0e0] uppercase">Seg</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque Interactivo de Mini-TNT (Easter Egg divertido al tocarlo) -->
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <button onclick="triggerTntEffect()" class="group flex items-center gap-2 bg-[#3a1d1d] hover:bg-[#522424] border-2 border-[#db2b2b] px-3 py-1.5 transition cursor-pointer" title="¡Toca para activar TNT!">
+                    <svg class="w-6 h-6 group-hover:scale-110 transition-transform" viewBox="0 0 8 8" shape-rendering="crispEdges">
+                        <rect width="8" height="8" fill="#db2b2b"/>
+                        <rect x="0" y="3" width="8" height="2" fill="#ffffff"/>
+                        <rect x="1" y="3" width="1" height="2" fill="#000000"/>
+                        <rect x="3" y="3" width="2" height="2" fill="#000000"/>
+                        <rect x="6" y="3" width="1" height="2" fill="#000000"/>
+                    </svg>
+                    <span class="font-pixel-body text-lg text-[#ff8585]">¡Toca la TNT para soltar diamantes!</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTONES DE ACCIÓN (RSVP WhatsApp, Mapa, Descargar/Compartir) -->
+    <section class="w-full max-w-xl mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 z-10">
+        <!-- Botón Confirmar Asistencia (RSVP) -->
+        <button onclick="openRsvpModal()" class="mc-btn mc-btn-green py-3.5 px-4 text-xs sm:text-sm flex items-center justify-center gap-2 col-span-1 sm:col-span-2">
+            <span>✅</span>
+            <span>CONFIRMAR ASISTENCIA (WHATSAPP)</span>
+        </button>
+
+        <!-- Botón Ver Ubicación -->
+        <button onclick="openMapLocation()" class="mc-btn py-3 px-4 text-xs flex items-center justify-center gap-2">
+            <span>🗺️</span>
+            <span>VER MAPA</span>
+        </button>
+
+        <!-- Botón Descargar / Compartir Invitación -->
+        <button onclick="downloadInvitation()" class="mc-btn mc-btn-diamond py-3 px-4 text-xs flex items-center justify-center gap-2">
+            <span>💾</span>
+            <span>GUARDAR IMAGEN</span>
+        </button>
+    </section>
+
+    <!-- Notificación Toast Estilo Logro de Minecraft -->
+    <div id="mc-toast" class="fixed top-5 right-5 z-50 transform translate-x-[150%] transition-transform duration-300 bg-[#212121] border-4 border-[#555555] outline outline-2 outline-black p-3 flex items-center gap-3 max-w-xs shadow-2xl">
+        <div class="w-10 h-10 bg-[#3c8527] border-2 border-black flex items-center justify-center text-xl shrink-0">
+            💎
+        </div>
+        <div>
+            <p class="font-pixel-title text-[10px] text-[#fcee4b]">¡NOTIFICACIÓN!</p>
+            <p id="mc-toast-msg" class="font-pixel-body text-lg text-white leading-tight mt-0.5">Datos actualizados</p>
+        </div>
+    </div>
+
+    <!-- MODAL 1: CONFIRMAR ASISTENCIA (RSVP) -->
+    <div id="rsvp-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+        <div class="mc-window w-full max-w-md p-5 sm:p-6 bg-[#2b2b2b]">
+            <div class="flex justify-between items-center border-b-2 border-[#555555] pb-3 mb-4">
+                <h3 class="font-pixel-title text-sm text-[#17dd62]">⚔️ CONFIRMAR ASISTENCIA</h3>
+                <button onclick="closeRsvpModal()" class="font-pixel-title text-xs text-red-400 hover:text-red-300 px-2 py-1">X</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-lg text-[#cccccc] mb-1">Nombre del Invitado / Familia:</label>
+                    <input type="text" id="guest-name-input" placeholder="Ej. Familia Pérez / Lucas" class="mc-input w-full">
+                </div>
+
+                <div>
+                    <label class="block text-lg text-[#cccccc] mb-1">¿Cuántos jugadores asisten?</label>
+                    <select id="guest-count-input" class="mc-input w-full">
+                        <option value="1 jugador">1 jugador</option>
+                        <option value="2 jugadores" selected>2 jugadores (Niño + Adulto)</option>
+                        <option value="3 jugadores">3 jugadores</option>
+                        <option value="4 jugadores">4 jugadores</option>
+                        <option value="5+ jugadores">Escuadrón completo (5+)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-lg text-[#cccccc] mb-1">Mensaje extra (opcional):</label>
+                    <input type="text" id="guest-msg-input" placeholder="¡Ahí estaremos listos para minar!" class="mc-input w-full">
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                    <button onclick="sendWhatsAppRsvp()" class="mc-btn mc-btn-green py-3 px-4 text-xs flex-1">
+                        ENVIAR POR WHATSAPP
+                    </button>
+                    <button onclick="closeRsvpModal()" class="mc-btn py-3 px-4 text-xs">
+                        CANCELAR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: EDITAR DATOS DE LA INVITACIÓN -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="mc-window w-full max-w-lg p-5 sm:p-6 bg-[#2b2b2b] my-auto">
+            <div class="flex justify-between items-center border-b-2 border-[#555555] pb-3 mb-4">
+                <h3 class="font-pixel-title text-sm text-[#4deeea]">⛏️ PERSONALIZAR INVITACIÓN</h3>
+                <button onclick="toggleEditModal()" class="font-pixel-title text-xs text-red-400 hover:text-red-300 px-2 py-1">X</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto pr-1">
+                <div>
+                    <label class="block text-base text-[#cccccc]">Nombre del Cumpleañero:</label>
+                    <input type="text" id="edit-name" class="mc-input w-full" value="LIAM">
+                </div>
+                <div>
+                    <label class="block text-base text-[#cccccc]">Edad (Nivel):</label>
+                    <input type="number" id="edit-age" class="mc-input w-full" value="8">
+                </div>
+                <div>
+                    <label class="block text-base text-[#cccccc]">Fecha (Texto visible):</label>
+                    <input type="text" id="edit-date-text" class="mc-input w-full" value="Domingo 13 de Diciembre de 2026">
+                </div>
+                <div>
+                    <label class="block text-base text-[#cccccc]">Fecha exacta (Contador):</label>
+                    <input type="datetime-local" id="edit-date-iso" class="mc-input w-full text-base" value="2026-12-13T13:00">
+                </div>
+                <div>
+                    <label class="block text-base text-[#cccccc]">Hora (Texto visible):</label>
+                    <input type="text" id="edit-time" class="mc-input w-full" value="1:00 PM">
+                </div>
+                <div>
+                    <label class="block text-base text-[#cccccc]">Hora (Texto visible):</label>
+                    <input type="text" id="edit-time" class="mc-input w-full" value="4:00 PM">
+                </div>
+                <div>
+                    <label class="block text-base text-[#cccccc]">Teléfono WhatsApp (RSVP):</label>
+                    <input type="tel" id="edit-phone" placeholder="Ej. 5216641234567" class="mc-input w-full" value="">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-base text-[#cccccc]">Lugar / Salón:</label>
+                    <input type="text" id="edit-location" class="mc-input w-full" value="Privada Gibraltad #44">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-base text-[#cccccc]">Enlace de Google Maps (o dirección):</label>
+                    <input type="text" id="edit-map-url" placeholder="https://www.google.com/maps/search/?api=1&query=Privada+Gibraltad+44" class="mc-input w-full" value="https://www.google.com/maps/search/?api=1&query=Privada+Gibraltad+44">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-base text-[#cccccc]">Frase temática:</label>
+                    <input type="text" id="edit-note" class="mc-input w-full" value="¡Trae tu mejor armadura y prepárate para minar pastel y dulces!">
+                </div>
+            </div>
+
+            <div class="pt-4 mt-3 border-t border-[#555555] flex flex-wrap gap-2 justify-end">
+                <button onclick="copyShareLink()" class="mc-btn px-3 py-2.5 text-xs">
+                    🔗 COPIAR ENLACE
+                </button>
+                <button onclick="saveInvitationData()" class="mc-btn mc-btn-green px-4 py-2.5 text-xs">
+                    💾 GUARDAR CAMBIOS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ESTADO GLOBAL DE LA INVITACIÓN
+         * Permite personalización en vivo y persistencia mediante parámetros URL o LocalStorage.
+         */
+        let eventData = {
+            name: "LIAM",
+            age: "8",
+            dateText: "Domingo 13 de Diciembre de 2026",
+            targetDate: "2026-12-13T13:00",
+            time: "1:00 PM",
+            location: "Privada Gibraltad #44",
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Privada+Gibraltad+44",
+            phone: "",
+            note: "¡Trae tu mejor armadura y prepárate para minar pastel y dulces!"
+        };
+// ... existing code ... -->
+        function loadInitialData() {
+            // 1. Revisar si hay datos guardados en localStorage con la clave actualizada
+            const saved = localStorage.getItem('mycrafts_invite_liam_v2');
+            if (saved) {
+// ... existing code ... -->
+        function saveInvitationData() {
+            eventData.name = document.getElementById('edit-name').value.trim() || "LIAM";
+            eventData.age = document.getElementById('edit-age').value.trim() || "8";
+            eventData.dateText = document.getElementById('edit-date-text').value.trim() || "Domingo 13 de Diciembre de 2026";
+            eventData.targetDate = document.getElementById('edit-date-iso').value || eventData.targetDate;
+            eventData.time = document.getElementById('edit-time').value.trim() || "1:00 PM";
+            eventData.location = document.getElementById('edit-location').value.trim() || "Privada Gibraltad #44";
+            eventData.mapUrl = document.getElementById('edit-map-url').value.trim();
+            eventData.phone = document.getElementById('edit-phone').value.trim();
+            eventData.note = document.getElementById('edit-note').value.trim();
+
+            localStorage.setItem('mycrafts_invite_liam_v2', JSON.stringify(eventData));
+            renderInvitation();
+// ... existing code ... -->
